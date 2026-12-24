@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { dolbearC, arrheniusC } from '../web/js/model.js';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const data = JSON.parse(fs.readFileSync(path.join(root, 'web/data/study.json'), 'utf8'));
+
+test('6 chirp counts listed', () => assert.equal(data.counts.length, 6));
+test('dolbear 15 chirps = 20C', () => assert.equal(dolbearC(15), 20));
+test('arrhenius calibrated at 15 chirps = 20C', () => assert.ok(Math.abs(arrheniusC(15) - 20) < 1e-9));
+test('at 20 chirps both stay within 2C', () => assert.ok(Math.abs(dolbearC(20) - arrheniusC(20)) < 2));
+test('at 10 chirps both stay within 2C', () => assert.ok(Math.abs(dolbearC(10) - arrheniusC(10)) < 2));
+test('both strictly monotonic increasing', () => assert.ok(dolbearC(25) > dolbearC(10) && arrheniusC(25) > arrheniusC(10)));
+test('extreme hot 30 chirps shows noticeable curvature gap', () => assert.ok(Math.abs(dolbearC(30) - arrheniusC(30)) > 4));
+test('higher Q10 flattens temperature swing', () => assert.ok(arrheniusC(25, 15, 20, 3.0) < arrheniusC(25, 15, 20, 2.0)));
+test('zero count clamped safely in arrhenius', () => assert.ok(isFinite(arrheniusC(0))));
+test('dolbear slope is exact 1.0 C/chirp', () => assert.equal(dolbearC(18) - dolbearC(17), 1));
+test('counts sorted ascending', () => { for(let i=0;i<5;i++) assert.ok(data.counts[i] < data.counts[i+1]); });
+test('all counts positive', () => data.counts.forEach(c => assert.ok(c > 0)));

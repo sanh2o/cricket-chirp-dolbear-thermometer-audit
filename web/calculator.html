@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Calculator · Dolbear’s Cricket Thermometer Audit</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero" style="padding-bottom:0">
+  <div class="kicker">Interactive Lab · #378 · Ancient tech, sky & deep time</div>
+  <h1>Dial cricket chirps counted in 8 seconds</h1>
+</section>
+<div class="calc">
+  <aside class="card side">
+<div class="ctl"><label>Chirps counted in 8 seconds <span class="v" id="l-n"></span></label><input id="r-n" type="range" min="4" max="32" step="1" value="15"></div></aside>
+  <section>
+    <div class="kpis" id="ck" style="margin-bottom:16px"></div>
+    <div class="card panel">
+      <h3 id="cc-title">Linear Dolbear rule vs. Arrhenius Q₁₀=2.2 curve (°C)</h3>
+      <div id="cc"></div>
+    </div>
+  </section>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { dolbearC, arrheniusC } from './js/model.js';
+renderChrome({ brandMain: "Chirp Rate vs. \u00b0C", brandSub: "Arrhenius Folk-Law Test", repo: "https://github.com/sanh2o/cricket-chirp-dolbear-thermometer-audit", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'calc', footerHtml: '<span>Zero-LLM browser math</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rn=document.getElementById('r-n');
+function render(){
+  const n=+rn.value, dol=dolbearC(n), arr=arrheniusC(n), err=dol-arr;
+  document.getElementById('l-n').textContent=`${n} chirps`;
+  document.getElementById('ck').innerHTML=`<div class="kpi"><b>${dol.toFixed(1)} °C</b><span>Dolbear (N + 5)</span></div><div class="kpi good"><b>${arr.toFixed(1)} °C</b><span>Arrhenius Q₁₀=2.2</span></div><div class="kpi ${Math.abs(err)>2?'warn':'good'}"><b>${err>=0?'+':''}${err.toFixed(1)} °C</b><span>Difference</span></div><div class="kpi"><b>${(dol*9/5+32).toFixed(0)} °F</b><span>Fahrenheit equiv</span></div>`;
+  const host=clear(document.getElementById('cc')),W=560,H=195,xs=[4,8,12,16,20,24,28,32];
+  const sx=scale(4,32,48,W-30), sy=scale(0,40,155,20);
+  const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},host);
+  [0,10,20,30,40].forEach(t=>{svg('line',{x1:48,x2:W-30,y1:sy(t),y2:sy(t),stroke:COL.line},g);text(g,42,sy(t)+4,`${t}°`,{'text-anchor':'end','font-size':10});});
+  svg('path',{d:xs.map((x,i)=>`${i?'L':'M'}${sx(x)},${sy(dolbearC(x))}`).join(' '),fill:'none',stroke:COL.terra,'stroke-width':2.5},g);
+  svg('path',{d:xs.map((x,i)=>`${i?'L':'M'}${sx(x)},${sy(arrheniusC(x))}`).join(' '),fill:'none',stroke:COL.sage,'stroke-width':2.5,'stroke-dasharray':'5,4'},g);
+  svg('circle',{cx:sx(n),cy:sy(arr),r:6,fill:COL.teal,stroke:'#fff','stroke-width':1.5},g);
+  [4,12,20,28].forEach(x=>text(g,sx(x),172,`${x}`,{'text-anchor':'middle','font-size':10}));
+}
+rn.addEventListener('input',render); rn.addEventListener('change',render); render();
+;(() => {
+  const sync = () => {
+    const qs = new URLSearchParams();
+    document.querySelectorAll('input[type="range"],select').forEach((el, i) => qs.set(el.id || `p${i}`, el.value));
+    if ([...qs.keys()].length) history.replaceState(null, '', `?${qs.toString()}`);
+  };
+  document.querySelectorAll('input[type="range"],select').forEach((el) => {
+    el.addEventListener('input', sync);
+    el.addEventListener('change', sync);
+  });
+})();
+</script>
+</body></html>

@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Methods · Dolbear’s Cricket Thermometer Audit</title>
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Methodology &amp; Limits · #378</div>
+  <h1>How Dolbear’s Cricket Thermometer Audit is computed</h1>
+  <p class="thesis">Linear Dolbear (1897) folk rule benchmarked against a Q₁₀=2.2 logarithmic Arrhenius reaction-rate curve.</p>
+</section>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Core equations</h3>
+  <p style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;background:var(--bg2,#f4f1ea);padding:12px 14px;border-radius:6px;overflow-x:auto">T_Dolbear = N_8s + 5 °C &nbsp;|&nbsp; T_Arr = 20 + 10·log(N/15)/log(2.2)</p>
+</div>
+<div class="card panel" style="margin-bottom:16px">
+  <h3>Data &amp; parameter sources</h3>
+  <ul><li><strong>Dolbear (1897), American Naturalist:</strong> Snowy tree cricket chirp-temperature relationship.</li></ul>
+</div>
+<div class="card panel">
+  <h3>What this calculation cannot say</h3>
+  <ul><li>Only applies to specific cricket species within ~12–30 °C active singing bands.</li></ul>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { renderChrome } from './js/kit.js';
+renderChrome({ brandMain: "Chirp Rate vs. \u00b0C", brandSub: "Arrhenius Folk-Law Test", repo: "https://github.com/sanh2o/cricket-chirp-dolbear-thermometer-audit", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'meth', footerHtml: '<span>Open data &amp; first principles</span><span>MIT License</span>' });
+</script>
+</body></html>

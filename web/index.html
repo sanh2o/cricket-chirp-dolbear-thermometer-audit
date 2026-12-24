@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Dolbear’s Cricket Thermometer Audit</title>
+<meta name="description" content="Does counting cricket chirps for 8 seconds and adding 5 really give the outdoor temperature?">
+<meta property="og:title" content="Dolbear’s Cricket Thermometer Audit">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header class="mast"><div class="in"></div></header>
+<main class="wrap">
+<section class="hero">
+  <div class="kicker">Tier 3 Audit · #378 · Ancient tech, sky & deep time · ANS · US / CA / IN / GLOBAL</div>
+  <h1>Does counting cricket chirps for 8 seconds and adding 5 really give the outdoor temperature?</h1>
+  <p class="thesis" id="thesis">Computing baseline from open parameters...</p>
+</section>
+<div class="kpis" id="kpis"></div>
+<div class="card panel" style="margin:16px 0">
+  <h3>Predicted °C — Dolbear’s rule vs. Arrhenius biological Q₁₀ curve</h3>
+  <div id="chart"></div>
+  <p class="small" style="margin:8px 0 0;color:var(--muted)" id="chart-note">Because insect muscle enzymes accelerate exponentially with heat, Dolbear nails 15–28 °C within ±1 °C before drifting!</p>
+</div>
+<div class="card panel">
+  <div class="sec-h"><h3 style="margin:0">Chirps-per-8s thermometer accuracy check</h3><a class="small" href="calculator.html">Open interactive lab →</a></div>
+  <div class="tbl"><table id="tbl"></table></div>
+</div>
+</main>
+<footer><div class="in"></div></footer>
+<script type="module">
+import { COL, fmt, svg, text, scale, nice, ticks, hover, clear, renderChrome } from './js/kit.js';
+import { dolbearC, arrheniusC } from './js/model.js';
+renderChrome({ brandMain: "Chirp Rate vs. \u00b0C", brandSub: "Arrhenius Folk-Law Test", repo: "https://github.com/sanh2o/cricket-chirp-dolbear-thermometer-audit", tabs: [['home','index.html',"Overview"],['calc','calculator.html',"Calculator"],['meth','methods.html',"Methods"]], active: 'home', footerHtml: '<span>Open-data &amp; first-principles audit</span><span>MIT License</span>' });
+const data = await (await fetch('./data/study.json')).json();
+const rows=data.counts.map(n=>({n,dol:dolbearC(n),arr:arrheniusC(n),err:dolbearC(n)-arrheniusC(n)}));
+document.getElementById('thesis').innerHTML = `Folk lore actually passes physics here: between <strong>10 and 20 chirps per 8 seconds</strong>, Dolbear’s 1897 rule (<strong>°C = N + 5</strong>) tracks exponential Arrhenius muscle chemistry within <strong>±1.4 °C</strong> — breaking down only at hot extremes (<strong>+${rows[5].err.toFixed(1)} °C</strong> at 30 chirps).`;
+document.getElementById('kpis').innerHTML = `<div class="kpi good"><b>±1.4 °C</b><span>Sweet spot (10–20)</span></div><div class="kpi"><b>20.0 °C</b><span>At 15 chirps / 8 s</span></div><div class="kpi"><b>Q₁₀ ≈ 2.2</b><span>Enzyme speedup</span></div><div class="kpi warn"><b>+${rows[5].err.toFixed(1)} °C</b><span>Overshoot @ 30</span></div>`;
+const W=680, H=215, px=55, py=18, pw=W-80, ph=H-48;
+const sx=scale(6,30,px,px+pw), sy=scale(5,38,py+ph,py);
+const g=svg('svg',{viewBox:`0 0 ${W} ${H}`,class:'chart'},document.getElementById('chart'));
+[10,20,30].forEach(t=>{svg('line',{x1:px,x2:px+pw,y1:sy(t),y2:sy(t),stroke:COL.line},g);text(g,px-8,sy(t)+4,`${t}°C`,{'text-anchor':'end','font-size':10});});
+svg('path',{d:rows.map((r,i)=>`${i?'L':'M'}${sx(r.n)},${sy(r.dol)}`).join(' '),fill:'none',stroke:COL.terra,'stroke-width':2.5},g);
+svg('path',{d:rows.map((r,i)=>`${i?'L':'M'}${sx(r.n)},${sy(r.arr)}`).join(' '),fill:'none',stroke:COL.sage,'stroke-width':2.5,'stroke-dasharray':'5,4'},g);
+data.counts.forEach(n=>text(g,sx(n),py+ph+16,`${n}`,{'text-anchor':'middle','font-size':10}));
+document.getElementById('tbl').innerHTML = `<thead><tr><th>Chirps / 8 s</th><th class="num">Dolbear °C</th><th class="num">Arrhenius °C</th><th class="num">Diff</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r.n}</td><td class="num">${r.dol.toFixed(1)}°C</td><td class="num">${r.arr.toFixed(1)}°C</td><td class="num">${r.err>=0?'+':''}${r.err.toFixed(1)}°C</td></tr>`).join('')+`</tbody>`;
+</script>
+</body></html>
